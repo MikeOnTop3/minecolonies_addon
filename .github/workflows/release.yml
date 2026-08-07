@@ -1,0 +1,37 @@
+name: Release
+
+# Push a tag like v1.0.0 to build the jar and publish it as a GitHub Release.
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write   # needed to create the Release and upload the jar
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Build
+        run: gradle build --no-daemon --stacktrace
+
+      - name: Publish Release with jar
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/minecolonies_addon-*.jar
+          generate_release_notes: true
+          fail_on_unmatched_files: true

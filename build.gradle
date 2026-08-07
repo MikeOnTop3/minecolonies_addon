@@ -1,0 +1,91 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.28'
+}
+
+version = "${mod_version}"
+group = "${mod_group}"
+
+// This makes the compiled artifact literally 'minecolonies_addon.jar'.
+base {
+    archivesName = "${mod_id}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    // MineColonies + its libraries (structurize, blockui, domumornamentum) live here.
+    maven {
+        name = 'LDTTeam - Modding'
+        url = 'https://ldtteam.jfrog.io/ldtteam/modding/'
+    }
+    // Fallback for pulling MineColonies straight off CurseForge if needed.
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+neoForge {
+    version = "${neoforge_version}"
+
+    // Parchment gives readable parameter names; safe to keep.
+    parchment {
+        mappingsVersion = '2024.11.17'
+        minecraftVersion = '1.21.1'
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    // Compile + run against the real MineColonies jar. ModDevGradle resolves its
+    // libraries (structurize, blockui, domum_ornamentum, multipiston) transitively
+    // from the LDTTeam maven POM.
+    implementation "com.ldtteam:minecolonies:${minecolonies_version}"
+
+    // Safety net: if the transitive libraries DON'T resolve on your setup, pin
+    // these to the versions that ship with your MineColonies build (read them off
+    // the LDTTeam maven listing). Note: domum_ornamentum needs the ':universal'
+    // classifier.
+    // implementation "com.ldtteam:structurize:<version>"
+    // implementation "com.ldtteam:blockui:<version>"
+    // implementation "com.ldtteam:domum_ornamentum:<version>:universal"
+    // implementation "com.ldtteam:multipiston:<version>"
+}
+
+// Expand gradle.properties values into neoforge.mods.toml at build time.
+final Map<String, String> tokens = [
+        mod_id     : mod_id,
+        mod_name   : mod_name,
+        mod_version: mod_version,
+        mod_authors: mod_authors,
+        mod_license: mod_license,
+        neoforge_version: neoforge_version,
+]
+
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties(tokens)
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand(tokens)
+    }
+}
