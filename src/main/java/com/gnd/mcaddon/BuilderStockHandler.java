@@ -27,9 +27,10 @@ import java.util.Collection;
  * a signature differs):
  * <ul>
  *   <li>{@code IMinecoloniesAPI.getInstance().getColonyManager().getColonies(ServerLevel)}</li>
+ *   <li>{@code IColony.getServerBuildingManager().getBuildings()}</li>
  *   <li>{@code IBuilding.getOpenRequestsByRequestableType()}</li>
  *   <li>{@code IRequestManager.getRequestForToken(IToken)}</li>
- *   <li>{@code IBuilding.overruleNextOpenRequestOfBuildingWithStack(ItemStack)}
+ *   <li>{@code IBuilding.overruleNextOpenRequestWithStack(ItemStack)}
  *       (fallback: {@code IRequestManager.overruleRequest(IToken, ItemStack)})</li>
  * </ul>
  */
@@ -65,7 +66,7 @@ public class BuilderStockHandler {
             return;
         }
 
-        for (final IBuilding building : colony.getBuildingManager().getBuildings().values()) {
+        for (final IBuilding building : colony.getServerBuildingManager().getBuildings().values()) {
             try {
                 fulfillOpenRequests(building, requestManager);
             } catch (final Exception e) {
@@ -90,7 +91,7 @@ public class BuilderStockHandler {
                     // close the request — the colonist now "has" what it needed.
                     // Fallback if this signature differs in your MineColonies build:
                     //   requestManager.overruleRequest(token, stack);
-                    building.overruleNextOpenRequestOfBuildingWithStack(stack);
+                    building.overruleNextOpenRequestWithStack(stack);
                 }
             }
         }
